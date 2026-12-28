@@ -1,0 +1,30 @@
+{
+  "style": [
+    "cinematic photograph",
+    "anime illustration",
+    "3D render",
+    "oil painting",
+    "flat vector poster",
+    "cyberpunk concept art"
+  ],
+  "light": [
+    "golden hour light",
+    "neon glow",
+    "soft studio light",
+    "dramatic rim light",
+    "moonlight"
+  ],
+  "mood": [
+    "calm",
+    "mysterious",
+    "energetic",
+    "dreamy",
+    "bold"
+  ],
+  "ratio": [
+    "square 1:1",
+    "portrait 4:5",
+    "story 9:16",
+    "widescreen 16:9"
+  ]
+}
