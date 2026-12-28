@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Studio</title>
+<style>
+:root{color-scheme:light;--bg:#e9ebf2;--card:#fff;--ink:#181a2b;--line:#c5c9da;--hi:#3b2fd0;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14162a;--card:#1f2240;--ink:#eef0fb;--line:#3b406b;--hi:#ffc94a;--on:#181a2b}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:720px;margin:auto}
+h1{font-size:2.4rem;margin:0}
+label{display:block;margin-top:18px;font-weight:bold}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
+input,select,textarea{width:100%}
+textarea{min-height:120px;border:2px solid var(--hi)}
+button{margin:12px 8px 0 0;cursor:pointer}
+button.main{background:var(--hi);color:var(--on);border-color:var(--hi)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+li{margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Prompt Studio</h1>
+<p>Describe your idea, pick a look, and copy the prompt into any AI image tool.</p>
+
+<label for="subject">Subject</label>
+<input id="subject" placeholder="a black sheep standing on a neon rooftop">
+<label for="style">Style</label><select id="style"></select>
+<label for="light">Lighting</label><select id="light"></select>
+<label for="mood">Mood</label><select id="mood"></select>
+<label for="ratio">Shape</label><select id="ratio"></select>
+
+<label for="out">Your prompt</label>
+<textarea id="out"></textarea>
+<button class="main" id="copy">Copy prompt</button>
+<button id="random">Surprise me</button>
+<button id="save">Save prompt</button>
+<p id="msg" role="status"></p>
+
+<h2>Saved prompts</h2>
+<ul id="list"></ul>
+</main>
+<script>
+const options={
+ style:["cinematic photograph","anime illustration","3D render","oil painting","flat vector poster","cyberpunk concept art"],
+ light:["golden hour light","neon glow","soft studio light","dramatic rim light","moonlight"],
+ mood:["calm","mysterious","energetic","dreamy","bold"],
+ ratio:["square 1:1","portrait 4:5","story 9:16","widescreen 16:9"]
+};
+const $=id=>document.getElementById(id);
+for(const [key,values] of Object.entries(options))
+  values.forEach(v=>$(key).add(new Option(v)));
+
+function build(){
+  const subject=$("subject").value.trim()||$("subject").placeholder;
+  $("out").value=`${subject}, ${$("style").value}, ${$("light").value}, ${$("mood").value} mood, highly detailed, ${$("ratio").value} composition`;
+}
+["subject",...Object.keys(options)].forEach(id=>$(id).addEventListener("input",build));
+
+$("random").onclick=()=>{
+  for(const key in options) $(key).selectedIndex=Math.floor(Math.random()*options[key].length);
+  build();
+};
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("out").value);$("msg").textContent="Prompt copied.";}
+  catch{$("out").select();$("msg").textContent="Copy failed. The prompt is selected, so copy it manually.";}
+};
+
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem("prompts"))||[];}catch{}
+function show(){
+  $("list").replaceChildren(...saved.map(text=>{
+    const li=document.createElement("li");li.textContent=text;return li;
+  }));
+}
+$("save").onclick=()=>{
+  saved.unshift($("out").value);
+  try{localStorage.setItem("prompts",JSON.stringify(saved));$("msg").textContent="Prompt saved in this browser.";}
+  catch{$("msg").textContent="Saved until you close this page.";}
+  show();
+};
+build();show();
+</script>
+</body>
+</html>
